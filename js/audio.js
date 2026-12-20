@@ -19,7 +19,12 @@ window.SND = (() => {
   }
 
   function init() {
-    if (ac) { if (ac.state === "suspended") ac.resume(); return; }
+    if (ac && (ac.__stale || ac.state === "closed" || ac.state === "interrupted")) {
+      stopMusic();
+      try { ac.close().catch(() => {}); } catch (e) { /* ignore */ }
+      ac = null;
+    }
+    if (ac) { if (ac.state !== "running") ac.resume().catch(() => {}); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ac = new AC();
@@ -31,6 +36,11 @@ window.SND = (() => {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     if (st.music) startMusic();
   }
+  // Phones pause (or "interrupt") audio when you leave the page, and sometimes it never comes back.
+  // So the context is marked stale when the page is hidden, and the next tap or key press resumes it,
+  // or builds a fresh one (with its master volume and the rest) if it is stale, interrupted or closed.
+  document.addEventListener("visibilitychange", () => { if (document.hidden && ac) ac.__stale = true; });
+  ["pointerdown", "touchend", "keydown"].forEach((ev) => document.addEventListener(ev, init, { capture: true, passive: true }));
   const now = () => ac.currentTime;
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
