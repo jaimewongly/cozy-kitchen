@@ -18,16 +18,17 @@ window.SND = (() => {
     input.connect(comp).connect(lim).connect(c.destination);
   }
 
-  function init() {
-    if (ac && (ac.__stale || ac.state === "closed" || ac.state === "interrupted")) {
+  function init(fromGesture) {
+    if (ac && (fromGesture ? stuckAudio(ac) : ac.state === "closed")) {
       stopMusic();
       try { ac.close().catch(() => {}); } catch (e) { /* ignore */ }
       ac = null;
     }
-    if (ac) { if (ac.state !== "running") ac.resume().catch(() => {}); return; }
+    if (ac) { if (fromGesture) audioStale = false; if (ac.state !== "running") ac.resume().catch(() => {}); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ac = new AC();
+    unlockBlip(ac);
     master = ac.createGain(); master.gain.value = VOLUME; outChain(ac, master);
     musicBus = ac.createGain(); musicBus.gain.value = st.music ? MUSIC : 0; musicBus.connect(master);
     sfxBus = ac.createGain(); sfxBus.gain.value = st.sfx ? 1 : 0; sfxBus.connect(master);
@@ -36,11 +37,21 @@ window.SND = (() => {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     if (st.music) startMusic();
   }
-  // Phones pause (or "interrupt") audio when you leave the page, and sometimes it never comes back.
-  // So the context is marked stale when the page is hidden, and the next tap or key press resumes it,
-  // or builds a fresh one (with its master volume and the rest) if it is stale, interrupted or closed.
-  document.addEventListener("visibilitychange", () => { if (document.hidden && ac) ac.__stale = true; });
-  ["pointerdown", "touchend", "keydown"].forEach((ev) => document.addEventListener(ev, init, { capture: true, passive: true }));
+  // Phones pause audio when you leave the page, and iPhones sometimes leave it "running" but silent.
+  // Audio may only (re)start inside a real tap or key press (touchend, click, keydown; pointerdown
+  // and swipes don't count), so once the page has been hidden or reshown, the next real tap builds a
+  // fresh audio context (with its master volume and the rest) and plays a silent blip to unlock it.
+  // A context made in the last second is only resumed, so touchend + click don't build two.
+  let audioStale = false;
+  document.addEventListener("visibilitychange", () => { audioStale = true; });
+  window.addEventListener("pageshow", () => { audioStale = true; });
+  const stuckAudio = (c) => !!c && (audioStale || c.state !== "running") && performance.now() - (c.__born || 0) > 1000;
+  function unlockBlip(c) {
+    c.__born = performance.now(); audioStale = false;
+    const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
+    s.buffer = b; s.connect(c.destination); s.start(0);
+  }
+  ["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, () => init(true), { capture: true, passive: true }));
   const now = () => ac.currentTime;
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
