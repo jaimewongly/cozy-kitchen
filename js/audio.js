@@ -3,13 +3,28 @@ window.SND = (() => {
   let ac = null, master, musicBus, sfxBus, noiseBuf;
   const st = { music: true, sfx: true };
 
+  // master volume, tuned to the shared loudness target (see the note above)
+  const VOLUME = 0.1747;
+  const MUSIC = 0.7; // background music level under the effects
+  // The loudness standard shared by all the games (hub notes: volume-standard.md): one master
+  // volume, a gentle compressor so fanfares never get harsh, then a safety limiter for the peaks.
+  function outChain(c, input) {
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -30; comp.knee.value = 12; comp.ratio.value = 4;
+    comp.attack.value = 0.003; comp.release.value = 0.2;
+    const lim = c.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20;
+    lim.attack.value = 0.001; lim.release.value = 0.1;
+    input.connect(comp).connect(lim).connect(c.destination);
+  }
+
   function init() {
     if (ac) { if (ac.state === "suspended") ac.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ac = new AC();
-    master = ac.createGain(); master.gain.value = 0.8; master.connect(ac.destination);
-    musicBus = ac.createGain(); musicBus.gain.value = st.music ? 1 : 0; musicBus.connect(master);
+    master = ac.createGain(); master.gain.value = VOLUME; outChain(ac, master);
+    musicBus = ac.createGain(); musicBus.gain.value = st.music ? MUSIC : 0; musicBus.connect(master);
     sfxBus = ac.createGain(); sfxBus.gain.value = st.sfx ? 1 : 0; sfxBus.connect(master);
     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
     const d = noiseBuf.getChannelData(0);
@@ -107,7 +122,7 @@ window.SND = (() => {
   return {
     init, fx, loop, st,
     play(name, ...a) { if (ac && st.sfx && fx[name]) fx[name](...a); },
-    setMusic(on) { st.music = on; if (!ac) return; musicBus.gain.setTargetAtTime(on ? 1 : 0, now(), 0.05); if (on) startMusic(); else stopMusic(); },
+    setMusic(on) { st.music = on; if (!ac) return; musicBus.gain.setTargetAtTime(on ? MUSIC : 0, now(), 0.05); if (on) startMusic(); else stopMusic(); },
     setSfx(on) { st.sfx = on; if (ac) sfxBus.gain.setTargetAtTime(on ? 1 : 0, now(), 0.02); }
   };
 })();
