@@ -40,13 +40,15 @@
       const lv = LEVELS.map((name, l) => {
         const ok = open && levelOpen(r.id, l), b = best(r.id, l);
         return `<button class="lvl${ok ? "" : " locked"}" data-r="${i}" data-l="${l}" ${ok ? "" : "disabled"}>
-          <span class="hats">${"<i></i>".repeat(l + 1)}</span><span class="ln">${name}</span>
+          <span class="hats">${HAT.repeat(l + 1)}</span><span class="ln">${name}</span>
           <span class="ls">${ok ? [0, 1, 2].map(k => STAR(k < b, 16)).join("") : !open ? "locked" : l === 1 ? "2★ on Easy" : "3★ on Chef"}</span></button>`;
       }).join("");
       return `<div class="rcard${open ? "" : " locked"}"><div class="rart"><svg viewBox="0 30 300 240">${r.preview()}</svg></div>
         <div class="rinfo"><h3>${r.name}</h3><p>${open ? r.blurb : `Unlocks with 1★ on ${RECIPES[i - 1].name}`}</p><div class="lvls">${lv}</div></div></div>`;
     }).join("");
   }
+  // a little chef hat for the difficulty buttons: a puffy three-bump top on a band
+  const HAT = `<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M6.5 13.5 C2.2 13.2 1.4 7.6 5 6.4 C5.2 2.4 10 1.2 12 3.6 C14 1.2 18.8 2.4 19 6.4 C22.6 7.6 21.8 13.2 17.5 13.5 Z" fill="#fffdf8" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/><path d="M6.5 13.5 H17.5 V19.5 C17.5 20.2 17 20.6 16.4 20.6 H7.6 C7 20.6 6.5 20.2 6.5 19.5 Z" fill="#fffdf8" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/><path d="M10 15.6 V18.6 M14 15.6 V18.6" stroke="#d9c4ab" stroke-width="1.6" stroke-linecap="round"/></svg>`;
   $("#recipes").addEventListener("click", (e) => { const b = e.target.closest(".lvl"); if (b && !b.disabled) { SND.play("tap"); startRecipe(+b.dataset.r, +b.dataset.l); } });
 
   // ---------- step runner ----------

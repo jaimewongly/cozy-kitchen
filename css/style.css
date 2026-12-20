@@ -38,8 +38,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .lvl.locked { background: #f3ece4; cursor: default; }
 .lvl .ln { font-weight: 600; font-size: 14px; }
 .lvl .ls { font-size: 10.5px; color: var(--soft); display: flex; }
-.hats { display: flex; gap: 2px; height: 12px; }
-.hats i { width: 12px; height: 11px; background: #fffdf8; border: 2px solid var(--o); border-radius: 6px 6px 2px 2px; }
+.hats { display: flex; gap: 1px; height: 16px; }
+.hats svg { width: 17px; height: 16px; display: block; }
 .foot { text-align: center; font-size: 12.5px; color: var(--soft); margin: 14px 0 0; }
 
 /* ---- cooking ---- */

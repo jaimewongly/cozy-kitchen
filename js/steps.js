@@ -526,8 +526,7 @@ window.STEPS = (() => {
         blocks.forEach(k => { const x = 87 + (k % 4) * 54, y = 31 + Math.floor(k / 4) * 53; g += `<path d="M${x} ${y} h52 v51 h-52 Z" fill="${(k + Math.floor(k / 4)) % 2 ? P.woodLight : "#f3d2a2"}" stroke="${O}" stroke-width="2"/>`; });
       }
       g += `<path d="M82 26 H308 V242 H82 Z" fill="none" ${s(4)}/><text x="195" y="18" text-anchor="middle" class="svgt">ingredient ${Math.min(i + 1, items.length)} of ${items.length}</text>`;
-      g += A.potFront(120, 314, 150, 74, ctx.p.color || P.sauce);
-      items.slice(0, i).forEach((nm, k) => g += A.icon(nm, 140 + k * (110 / Math.max(1, items.length - 1)), 296, 36));
+      g += A.potWith(120, 314, 150, 74, ctx.p.color || P.sauce, items.slice(0, i), items.length);
       ctx.set("front", g);
     }
     function choose(nm, btn) {

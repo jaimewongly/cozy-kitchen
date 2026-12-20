@@ -62,6 +62,10 @@ window.ART = (() => {
     <path d="M${x} ${y} H${x + w} V${y + h - 16} C${x + w} ${y + h - 6} ${x + w - 8} ${y + h} ${x + w - 18} ${y + h} H${x + 18} C${x + 8} ${y + h} ${x} ${y + h - 6} ${x} ${y + h - 16} Z" fill="${P.pot}" ${s(4)}/>
     <path d="M${x - 6} ${y - 6} H${x + w + 6} C${x + w + 10} ${y - 6} ${x + w + 10} ${y + 6} ${x + w + 6} ${y + 6} H${x - 6} C${x - 10} ${y - 6} ${x - 10} ${y - 6 + 12} ${x - 6} ${y + 6} Z" fill="${fill}" ${s(4)}/>
     <path d="M${x + 8} ${y + 20} H${x + w - 8}" stroke="${P.potDark}" stroke-width="5" stroke-linecap="round"/></g>`;
+  // A pot with ingredients in it: they're drawn first and sit low, so the pot's rim and front
+  // hide their bottom half and they look like they're in the pot, not floating above it.
+  const potWith = (x, y, w, h, fill, items, total) => items.map((nm, k) =>
+    icon(nm, x + 20 + k * ((w - 40) / Math.max(1, (total || items.length) - 1)), y - 13, 34)).join("") + potFront(x, y, w, h, fill);
   const bubble = (x, y, r, c = "#ec7a58") => `<path d="M${x - r} ${y} a${r} ${r} 0 0 1 ${2 * r} 0 Z" fill="${c}" ${s(2.2)}/>`;
   const jar = (x, y, c, lid) => `<path d="M${x} ${y + 10} C${x} ${y + 4} ${x + 4} ${y} ${x + 10} ${y} H${x + 30} C${x + 36} ${y} ${x + 40} ${y + 4} ${x + 40} ${y + 10} V${y + 48} C${x + 40} ${y + 52} ${x + 37} ${y + 54} ${x + 34} ${y + 54} H${x + 6} C${x + 3} ${y + 54} ${x} ${y + 52} ${x} ${y + 48} Z" fill="${c}" ${s(3)}/><path d="M${x + 4} ${y - 10} H${x + 36} V${y + 2} H${x + 4} Z" fill="${lid}" ${s(3)}/><path d="M${x + 8} ${y + 20} H${x + 32} V${y + 36} H${x + 8} Z" fill="#fffdf8"/>`;
   const flame = (cx, y, w = 80) => { const h = w / 2; return `<path class="flame" d="M${cx - h} ${y} C${cx - h - 4} ${y - 12} ${cx - h + 10} ${y - 18} ${cx - h + 12} ${y - 28} C${cx - h + 18} ${y - 18} ${cx - h + 26} ${y - 18} ${cx - h + 30} ${y - 28} C${cx - 4} ${y - 18} ${cx + 4} ${y - 18} ${cx + 10} ${y - 28} C${cx + 14} ${y - 18} ${cx + h - 18} ${y - 18} ${cx + h - 12} ${y - 28} C${cx + h - 10} ${y - 18} ${cx + h + 4} ${y - 12} ${cx + h} ${y} Z" fill="${P.flame}" ${s(3)}/>`; };
@@ -159,6 +163,7 @@ window.ART = (() => {
   }
 
   const plate = (cx, cy, w) => `<ellipse cx="${cx}" cy="${cy}" rx="${w / 2}" ry="${w * 0.2}" fill="${P.plate}" ${s(3.6)}/><ellipse cx="${cx}" cy="${cy - 2}" rx="${w * 0.36}" ry="${w * 0.13}" fill="none" stroke="#efe3d2" stroke-width="3"/>`;
+  let clipN = 0; // unique clipPath ids, so several dishes can share a page
   function spaghetti(cx, cy, o = {}) {
     let g = plate(cx, cy + 20, 280);
     const noodles = "M-90 10 C-60 -30 -20 30 10 -10 C40 -40 70 10 90 0 M-80 24 C-40 -10 -10 40 30 4 C60 -20 80 30 70 30 M-60 -6 C-30 -40 20 -20 40 -30 C60 -36 70 -10 60 10 M-70 30 C-30 40 30 40 70 20";
@@ -172,15 +177,37 @@ window.ART = (() => {
   function pancakes(cx, cy, o = {}) {
     const cols = o.cols || [1, 1, 1]; let g = plate(cx, cy + 8, 260);
     cols.forEach((t, i) => { const y = cy - i * 26; g += `<path d="M${cx - 96} ${y - 10} C${cx - 96} ${y - 26} ${cx + 96} ${y - 26} ${cx + 96} ${y - 10} V${y - 2} C${cx + 96} ${y + 12} ${cx - 96} ${y + 12} ${cx - 96} ${y - 2} Z" fill="${done(t)}" ${s(3.4)}/><path d="M${cx - 90} ${y - 12} C${cx - 60} ${y - 24} ${cx + 60} ${y - 24} ${cx + 90} ${y - 12}" fill="none" stroke="#fff3d6" stroke-width="3" opacity=".7"/>`; });
-    const top = cy - (cols.length - 1) * 26 - 14;
-    if (o.syrup !== false) g += `<path d="M${cx - 60} ${top - 4} C${cx - 40} ${top - 14} ${cx + 40} ${top - 14} ${cx + 64} ${top - 4} C${cx + 70} ${top + 6} ${cx + 66} ${top + 30} ${cx + 60} ${top + 34} C${cx + 54} ${top + 30} ${cx + 56} ${top + 10} ${cx + 40} ${top + 8} C${cx + 10} ${top + 12} ${cx - 20} ${top + 10} ${cx - 44} ${top + 8} C${cx - 52} ${top + 22} ${cx - 58} ${top + 26} ${cx - 62} ${top + 16} Z" fill="#d98a32" ${s(3)}/>`;
-    g += `<path d="M${cx - 14} ${top - 18} H${cx + 14} V${top - 2} H${cx - 14} Z" fill="#fff2a8" ${s(3)}/>`;
+    const y0 = cy - (cols.length - 1) * 26;
+    // syrup: a puddle on the top pancake with three drips running down its front edge
+    if (o.syrup !== false) g += `<path d="M${cx - 66} ${y0 - 11} C${cx - 64} ${y0 - 24} ${cx + 64} ${y0 - 24} ${cx + 66} ${y0 - 11}
+        C${cx + 66} ${y0 - 6} ${cx + 64} ${y0 - 3} ${cx + 62} ${y0 - 2} C${cx + 62} ${y0 + 6} ${cx + 60} ${y0 + 10} ${cx + 56} ${y0 + 10} C${cx + 52} ${y0 + 10} ${cx + 51} ${y0 + 4} ${cx + 50} ${y0}
+        L${cx + 26} ${y0 + 1} C${cx + 26} ${y0 + 14} ${cx + 25} ${y0 + 26} ${cx + 20} ${y0 + 28} C${cx + 15} ${y0 + 26} ${cx + 14} ${y0 + 14} ${cx + 14} ${y0 + 1}
+        L${cx - 32} ${y0} C${cx - 32} ${y0 + 8} ${cx - 34} ${y0 + 16} ${cx - 38} ${y0 + 16} C${cx - 42} ${y0 + 16} ${cx - 44} ${y0 + 8} ${cx - 44} ${y0 - 2}
+        C${cx - 56} ${y0 - 3} ${cx - 66} ${y0 - 6} ${cx - 66} ${y0 - 11} Z" fill="#d98a32" ${s(3)}/>
+      <path d="M${cx - 44} ${y0 - 14} C${cx - 30} ${y0 - 19} ${cx - 10} ${y0 - 20} ${cx + 6} ${y0 - 19}" fill="none" stroke="#f0b064" stroke-width="3.4" stroke-linecap="round"/>`;
+    g += `<path d="M${cx - 18} ${y0 - 18} L${cx + 6} ${y0 - 26} L${cx + 20} ${y0 - 18} L${cx - 4} ${y0 - 10} Z" fill="#fff2a8" ${s(2.8)}/><path d="M${cx - 18} ${y0 - 18} V${y0 - 13} L${cx - 4} ${y0 - 5} V${y0 - 10} M${cx - 4} ${y0 - 5} L${cx + 20} ${y0 - 13} V${y0 - 18}" fill="#f6dc7c" ${s(2.4)}/>`;
     return g;
   }
+  // Soup: the veggies are chopped bits floating in the broth, all clipped to the soup's surface,
+  // so nothing pokes out of the bowl.
   function soup(cx, cy) {
+    const id = "cks" + (clipN++), sy = cy - 22;
     let g = `<path d="M${cx - 120} ${cy - 20} H${cx + 120} C${cx + 116} ${cy + 50} ${cx + 70} ${cy + 80} ${cx} ${cy + 80} C${cx - 70} ${cy + 80} ${cx - 116} ${cy + 50} ${cx - 120} ${cy - 20} Z" fill="#ffd0a8" ${s(4)}/>`;
-    g += `<path d="M${cx - 112} ${cy - 22} C${cx - 112} ${cy - 44} ${cx + 112} ${cy - 44} ${cx + 112} ${cy - 22} C${cx + 112} ${cy - 2} ${cx - 112} ${cy - 2} ${cx - 112} ${cy - 22} Z" fill="#f6a25a" ${s(3.6)}/>`;
-    [["carrot", -60, -26], ["peas", -10, -30], ["mushroom", 44, -26], ["potato", 10, -18], ["celery", -40, -14]].forEach(([n, dx, dy]) => g += icon(n, cx + dx, cy + dy, 30));
+    g += `<path d="M${cx - 64} ${cy + 22} C${cx - 30} ${cy + 40} ${cx + 30} ${cy + 40} ${cx + 64} ${cy + 22}" fill="none" stroke="#ffe2c8" stroke-width="6" stroke-linecap="round"/>`;
+    const surf = `M${cx - 112} ${sy} C${cx - 112} ${sy - 22} ${cx + 112} ${sy - 22} ${cx + 112} ${sy} C${cx + 112} ${sy + 20} ${cx - 112} ${sy + 20} ${cx - 112} ${sy} Z`;
+    g += `<defs><clipPath id="${id}"><path d="${surf}"/></clipPath></defs><path d="${surf}" fill="#f6a25a"/><g clip-path="url(#${id})">`;
+    const coin = (x, y) => `<circle cx="${x}" cy="${y}" r="7.5" fill="#ff9a4d" stroke="${O}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="3" fill="#ffbe85"/>`;
+    const pea = (x, y) => `<circle cx="${x}" cy="${y}" r="4.6" fill="${P.leaf}" stroke="${O}" stroke-width="1.8"/>`;
+    const cube = (x, y, r) => `<rect x="${x - 6}" y="${y - 5}" width="12" height="10" rx="3" fill="#f1d3a0" stroke="${O}" stroke-width="2" transform="rotate(${r} ${x} ${y})"/>`;
+    const mush = (x, y) => `<path d="M${x - 9} ${y + 1} C${x - 9} ${y - 9} ${x + 9} ${y - 9} ${x + 9} ${y + 1} Z M${x - 3} ${y + 1} H${x + 3} V${y + 6} H${x - 3} Z" fill="#f4e6d2" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
+    const cel = (x, y) => `<path d="M${x - 7} ${y - 2} C${x - 4} ${y + 5} ${x + 4} ${y + 5} ${x + 7} ${y - 2} L${x + 4} ${y - 3} C${x + 2} ${y + 1} ${x - 2} ${y + 1} ${x - 4} ${y - 3} Z" fill="#b8e39a" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    g += coin(cx - 72, sy - 4) + coin(cx + 18, sy + 6) + coin(cx + 74, sy - 2) + coin(cx - 24, sy - 9);
+    g += cube(cx - 44, sy + 6, 12) + cube(cx + 48, sy + 8, -10) + cube(cx + 2, sy - 10, 4);
+    g += mush(cx - 2, sy + 9) + mush(cx + 50, sy - 9) + mush(cx - 88, sy + 6);
+    g += cel(cx - 52, sy - 10) + cel(cx + 90, sy + 6) + cel(cx + 32, sy - 12);
+    [[-60, 8], [-30, 2], [-12, 12], [36, 0], [62, 6], [-96, -2], [96, -6], [10, -2], [-80, -10], [80, -12]].forEach(([dx, dy]) => g += pea(cx + dx, sy + dy));
+    g += `</g><path d="${surf}" fill="none" ${s(3.6)}/>`;
+    g += `<path d="M${cx - 60} ${sy - 12} C${cx - 40} ${sy - 17} ${cx - 16} ${sy - 18} ${cx + 4} ${sy - 17}" fill="none" stroke="#fbc489" stroke-width="3.4" stroke-linecap="round"/>`;
     g += `<path d="M${cx - 30} ${cy + 80} H${cx + 30} V${cy + 90} H${cx - 30} Z" fill="#ffc08e" ${s(3.4)}/>`;
     return g + steam(cx - 40, cy - 50) + steam(cx + 30, cy - 56);
   }
@@ -220,5 +247,5 @@ window.ART = (() => {
 </svg>`;
   }
 
-  return { O, P, CH, FROSTING, SPRINKLE, s, inner, pepper, gordon, kitchen, ladle, whisk, spatula, rack, knife, board, steam, potFront, bubble, flame, egg, bowlSide, cherry, sprinkle, tierBoxes, rr, cake, cakeStand, ICONS, icon, blob, done, plate, spaghetti, pancakes, soup };
+  return { O, P, CH, FROSTING, SPRINKLE, s, inner, pepper, gordon, kitchen, ladle, whisk, spatula, rack, knife, board, steam, potFront, bubble, flame, egg, bowlSide, cherry, sprinkle, tierBoxes, rr, cake, cakeStand, ICONS, icon, blob, done, plate, spaghetti, pancakes, soup, potWith };
 })();
