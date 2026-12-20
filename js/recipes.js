@@ -1,14 +1,18 @@
 // Recipes: a list of mini-game steps plus how the finished dish looks.
 window.RECIPES = (() => {
   const A = ART, P = A.P;
-  const spr = (n, w, top) => Array.from({ length: n }, (_, i) => ({ x: -w / 2 + ((i * 37) % w), y: top + ((i * 13) % 14), r: (i * 47) % 180, c: A.SPRINKLE[i % 6] }));
+  // default sprinkles for the menu preview: a few on each tier, kept inside its outline
+  const spr = (n) => A.tierBoxes(n, 0, 0, 1).flatMap((b, ti) => Array.from({ length: [8, 6, 4][ti] }, (_, i) => {
+    const k = [8, 6, 4][ti];
+    return { x: b.x + 10 + (b.w - 20) * (i + 0.5) / k, y: b.y + 16 + ((i * 7 + ti * 3) % 3) * 8, r: (i * 47 + ti * 30) % 180, c: A.SPRINKLE[(i + ti) % 6] };
+  }));
   const POOL = ["tomato", "garlic", "basil", "onion", "carrot", "mushroom", "cheese", "salt", "peas", "potato", "celery"];
   const milk = { color: P.milk, cap: P.apronStripe, label: P.cool };
 
   function cakeArt(dish, score) {
     const n = dish.tiers || 3, sc = n === 3 ? 0.8 : 0.95, cx = 150, by = 214, boxes = A.tierBoxes(n, cx, by, sc), top = boxes[n - 1];
     const stepSc = STEPS.cakeSc(n), k = sc / stepSc;
-    const sprinkles = (dish.sprinkles || spr(16, 200, -60 * n)).map(q => ({ x: cx + q.x * stepSc * k, y: by + q.y * stepSc * k, r: q.r, c: q.c }));
+    const sprinkles = (dish.sprinkles ? dish.sprinkles : spr(n).map(q => ({ ...q, x: q.x / stepSc, y: q.y / stepSc }))).map(q => ({ x: cx + q.x * stepSc * k, y: by + q.y * stepSc * k, r: q.r, c: q.c }));
     const ch = dish.cherry ? { x: cx + dish.cherry.x * stepSc * k, y: by + dish.cherry.y * stepSc * k } : { x: cx, y: top.y - 10 * sc };
     return A.cake(cx, by, { tiers: n, sc, frost: dish.frost || A.FROSTING[0], sprinkles, cherry: ch, tilt: score != null && score < 50 ? -4 : 0 });
   }
@@ -23,7 +27,7 @@ window.RECIPES = (() => {
         { type: "circle", title: "Mix the batter", hint: "Stir round and round. Keep the ring green: too fast and it splashes out!", p: { variant: "mix" } },
         { type: "timing", title: "Bake the cake", hint: "Watch it rise and turn golden, then take it out. Not too long!", p: { variant: "bake" } },
         { type: "frost", title: "Frost the cake", hint: "Pick a colour, then drag to cover every tier.", p: {} },
-        { type: "sprinkle", title: "Sprinkles!", hint: "Wiggle left and right to shake out sprinkles. Fill every dot without piling up.", p: {} },
+        { type: "sprinkle", title: "Sprinkles!", hint: "Tap each part of the cake for a pinch of sprinkles. Fill every spot, but don't pile it on!", p: {} },
         { type: "cherry", title: "The cherry on top", hint: "Tap to drop the cherry right in the middle.", p: {} }
       ],
       art: cakeArt,

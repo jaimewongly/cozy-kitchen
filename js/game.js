@@ -240,5 +240,5 @@
   $("#hero").innerHTML = A.kitchen();
   $("#sideL").innerHTML = A.pepper("happy"); $("#sideR").innerHTML = A.gordon("happy");
   toggles(); renderBook(); show("book");
-  window.CK_DEBUG = { start: startRecipe, get run() { return run; }, step(dt, n = 1) { for (let i = 0; i < n; i++) if (cur && cur.frame && !cur.over && !paused) cur.frame(dt); }, hold: false };
+  window.CK_DEBUG = { start: startRecipe, jump(ri, level, idx) { startRecipe(ri, level); run.idx = idx; ov("intro", false); beginStep(); }, get run() { return run; }, step(dt, n = 1) { for (let i = 0; i < n; i++) if (cur && cur.frame && !cur.over && !paused) cur.frame(dt); }, hold: false };
 })();

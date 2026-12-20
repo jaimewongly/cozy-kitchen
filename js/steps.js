@@ -311,52 +311,78 @@ window.STEPS = (() => {
   }
 
   // ---------------- sprinkles ----------------
+  // Tap a part of the cake for a pinch of sprinkles. Each part (zone) wants `need` pinches; more than
+  // `max` is "too much". The pips under each zone show how it's going. Sprinkles land inside the tier
+  // they were tapped on, inset from its edges, so none ever sit off the cake.
   function sprinkle(ctx) {
     const d = ctx.d, n = ctx.dish.tiers, sc = cakeSc(n), boxes = A.tierBoxes(n, CAKE_X, CAKE_Y, sc);
-    const b0 = boxes[0], Z = 6, need = 6, max = 15 - 2 * d, T = 7 - d;
-    let left = T, zones = new Array(Z).fill(0), falling = [], landed = [], wasted = 0, sx = CAKE_X, lastX = null, emit = 0, started = false, done = false, rattleT = 0;
+    const need = [2, 3, 4][d] || 3, max = need + 2, T = [16, 14, 12][d] || 12, PER = d === 2 ? 3 : 4; // one spare tap allowed on every level
+    const SPLIT = [3, 2, 1], zones = [];
+    boxes.forEach((b, ti) => { const k = SPLIT[ti], w = b.w / k; for (let j = 0; j < k; j++) zones.push({ x: b.x + j * w, w, b, v: 0, flash: 0 }); });
+    let left = T, landed = [], falling = [], started = false, done = false, endT = -1, sel = 0, shake = 0, shX = 330, shY = 90;
     ctx.set("back", A.cake(CAKE_X, CAKE_Y, { tiers: n, sc, frost: ctx.dish.frost || A.FROSTING[0] }));
-    ctx.zone(`${bar()}<div class="big">Wiggle to sprinkle</div><div class="sm">drag left and right · fill every dot, don't pile up</div>`);
-    const zoneOf = (x) => Math.floor((x - b0.x) / (b0.w / Z));
+    ctx.zone(`${bar()}<div class="big">Tap the cake to sprinkle</div><div class="sm">${need} pinches on every part · ${max} or more is too much</div>`);
+    const PIP = 4.2, pipY = (z) => z.b.y + z.b.h - 11 * sc;
     function draw() {
       let g = "";
+      zones.forEach((z, i) => { // faint dashed dividers between the parts of a tier
+        if (i && zones[i - 1].b === z.b) g += `<path d="M${z.x} ${z.b.y + 22 * sc} V${z.b.y + z.b.h - 6}" stroke="${O}" stroke-width="1.6" stroke-dasharray="3 5" opacity=".28"/>`;
+      });
       landed.forEach(q => g += A.sprinkle(q.x, q.y, q.r, q.c));
       falling.forEach(q => g += A.sprinkle(q.x, q.y, q.r, q.c));
-      for (let z = 0; z < Z; z++) {
-        const x = b0.x + (z + 0.5) * b0.w / Z, v = zones[z], f = v > max ? P.hot : v >= need ? P.gold : "#f3e6d6";
-        g += `<circle cx="${x}" cy="${CAKE_Y + 66}" r="8" fill="${f}" ${s(2.6)}/>`;
-      }
-      g += `<g transform="translate(${sx} 70) rotate(${Math.sin(Date.now() / 60) * (emit > 0 ? 14 : 0)})"><path d="M-22 -40 H22 V24 C22 30 18 34 12 34 H-12 C-18 34 -22 30 -22 24 Z" fill="#fffdf8" ${s(3.4)}/><path d="M-22 -40 H22 V-24 H-22 Z" fill="#ff9fb8" ${s(3)}/><path d="M-12 34 H12 V44 H-12 Z" fill="#b9c2cf" ${s(3)}/><path d="M-12 -8 H12 V12 H-12 Z" fill="${P.cool}"/></g>`;
+      zones.forEach((z, i) => {
+        const cx = z.x + z.w / 2, y = pipY(z), over = z.v >= max, ok = z.v >= need && !over;
+        if (over) g += `<g transform="translate(${cx} ${y})"><rect x="-30" y="-9" width="60" height="18" rx="9" fill="${P.hot}" ${s(2.4)}/><text y="4.5" text-anchor="middle" class="svgt" style="font-size:11px;fill:#fff">too much</text></g>`;
+        else {
+          const tot = need, x0 = cx - (tot - 1) * 6.5;
+          if (ok) g += `<rect x="${x0 - 9}" y="${y - 8}" width="${(tot - 1) * 13 + 18}" height="16" rx="8" fill="${P.mint}" ${s(2.2)}/>`;
+          for (let k = 0; k < tot; k++) g += `<circle cx="${x0 + k * 13}" cy="${y}" r="${PIP}" fill="${k < z.v ? P.gold : "#fffdf8"}" ${s(2)}/>`;
+        }
+        if (z.flash > 0) g += `<rect x="${z.x + 3}" y="${z.b.y + 3}" width="${z.w - 6}" height="${z.b.h - 6}" rx="10" fill="#fff" opacity="${(z.flash * 1.4).toFixed(2)}"/>`;
+        if (i === sel && kbd) g += `<rect x="${z.x + 2}" y="${z.b.y + 2}" width="${z.w - 4}" height="${z.b.h - 4}" rx="10" fill="none" stroke="${O}" stroke-width="2.4" stroke-dasharray="6 5"/>`;
+      });
+      const tilt = shake > 0 ? 28 + Math.sin(shake * 60) * 12 : 0;
+      g += `<g transform="translate(${shX} ${shY}) rotate(${tilt})"><path d="M-16 -30 H16 V18 C16 23 13 26 9 26 H-9 C-13 26 -16 23 -16 18 Z" fill="#fffdf8" ${s(3)}/><path d="M-16 -30 H16 V-18 H-16 Z" fill="#ff9fb8" ${s(2.6)}/><path d="M-9 26 H9 V33 H-9 Z" fill="#b9c2cf" ${s(2.6)}/><path d="M-9 -6 H9 V9 H-9 Z" fill="${P.cool}"/></g>`;
       ctx.set("front", g);
     }
-    ctx.drag({
-      down(pt) { lastX = pt.x; sx = clamp(pt.x, 30, 360); started = true; },
-      move(pt) { const nx = clamp(pt.x, 30, 360); if (lastX != null) emit += Math.abs(nx - lastX) * 0.06; lastX = nx; sx = nx; },
-      up() { lastX = null; }
+    let kbd = false;
+    function pinch(i) {
+      if (done || i < 0) return;
+      const z = zones[i]; started = true; z.v++; z.flash = 0.25; sel = i;
+      shX = z.x + z.w / 2 + 14; shY = z.b.y - 34; shake = 0.25;
+      const b = z.b, ins = 8, lo = Math.max(z.x, b.x) + ins, hi = Math.min(z.x + z.w, b.x + b.w) - ins;
+      const yTop = b.y + 14 * sc, yBot = pipY(z) - 10;
+      for (let k = 0; k < PER; k++) {
+        const land = rnd(yTop, yBot);
+        falling.push({ x: rnd(lo, hi), y: Math.max(b.y + 6, land - 22), land, r: rnd(0, 180), c: A.SPRINKLE[Math.floor(rnd(0, 6))], v: rnd(220, 300) });
+      }
+      ctx.play("rattle");
+      if (z.v === max) { ctx.play("wrong"); ctx.say("Whoa, that spot has too much!", "worried"); }
+      else if (z.v === need) ctx.play("tap");
+      if (zones.every(q => q.v >= need)) endT = 0.6;
+    }
+    const zoneAt = (pt) => zones.findIndex(z => pt.x >= z.x && pt.x < z.x + z.w && pt.y >= z.b.y - 14 && pt.y <= z.b.y + z.b.h + 6);
+    ctx.drag({ down(pt) { kbd = false; pinch(zoneAt(pt)); } });
+    ctx.key((e, isDown) => {
+      if (!isDown) return;
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") { kbd = true; sel = (sel + 1) % zones.length; }
+      else if (e.key === "ArrowLeft" || e.key === "ArrowDown") { kbd = true; sel = (sel + zones.length - 1) % zones.length; }
+      else if (e.key === "Enter" || e.key === " ") { kbd = true; pinch(sel); }
     });
     ctx.frame((dt) => {
       if (done) return;
       if (started) { left -= dt; setBar(ctx, left / T); }
-      while (emit >= 1) {
-        emit -= 1;
-        const x = sx + rnd(-14, 14), tier = boxes.filter(b => x > b.x + 4 && x < b.x + b.w - 4).pop();
-        const land = tier ? rnd(tier.y + 6, tier.y + Math.min(26, tier.h - 6)) : CAKE_Y + 60;
-        falling.push({ x, y: 110, v: rnd(260, 340), land, tier: !!tier, r: rnd(0, 180), c: A.SPRINKLE[Math.floor(rnd(0, 6))] });
-      }
-      emit = Math.min(emit, 3);
-      rattleT -= dt; if (falling.length && rattleT <= 0) { ctx.play("rattle"); rattleT = 0.08; }
-      falling = falling.filter(q => {
-        q.y += q.v * dt;
-        if (q.y < q.land) return true;
-        if (q.tier) { landed.push(q); const z = zoneOf(q.x); if (z >= 0 && z < Z) zones[z]++; } else wasted++;
-        return false;
-      });
-      const allGood = zones.every(v => v >= need && v <= max);
-      if (left <= 0 || (allGood && left < T - 2.5)) {
-        done = true;
-        const per = zones.map(v => v > max ? 0.55 : Math.min(1, v / need));
-        ctx.dish.sprinkles = landed.slice(-60).map(q => ({ x: (q.x - CAKE_X) / sc, y: (q.y - CAKE_Y) / sc, r: q.r, c: q.c }));
-        ctx.finish(clamp(avg(per) * 104 - wasted * 0.6, 10, 100));
+      shake = Math.max(0, shake - dt);
+      zones.forEach(z => z.flash = Math.max(0, z.flash - dt));
+      falling = falling.filter(q => { q.y += q.v * dt; if (q.y < q.land) return true; q.y = q.land; landed.push(q); return false; });
+      if (endT > 0) endT = Math.max(0, endT - dt);
+      if (left <= 0 || (endT === 0 && !falling.length)) {
+        done = true; falling.forEach(q => { q.y = q.land; landed.push(q); }); falling = [];
+        const per = zones.map(z => z.v >= max ? 0.3 : Math.min(1, z.v / need));
+        ctx.dish.sprinkles = landed.slice(-90).map(q => ({ x: (q.x - CAKE_X) / sc, y: (q.y - CAKE_Y) / sc, r: q.r, c: q.c }));
+        draw();
+        ctx.finish(clamp(avg(per) * 100, 10, 100));
+        return;
       }
       draw();
     });
