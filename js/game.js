@@ -41,10 +41,10 @@
         const ok = open && levelOpen(r.id, l), b = best(r.id, l);
         return `<button class="lvl${ok ? "" : " locked"}" data-r="${i}" data-l="${l}" ${ok ? "" : "disabled"}>
           <span class="hats">${HAT.repeat(l + 1)}</span><span class="ln">${name}</span>
-          <span class="ls">${ok ? [0, 1, 2].map(k => STAR(k < b, 16)).join("") : !open ? "locked" : l === 1 ? "2★ on Easy" : "3★ on Chef"}</span></button>`;
+          <span class="ls">${ok ? [0, 1, 2].map(k => STAR(k < b, 16)).join("") : !open ? "locked" : l === 1 ? `2${STAR(true, 14)} on Easy` : `3${STAR(true, 14)} on Chef`}</span></button>`;
       }).join("");
       return `<div class="rcard${open ? "" : " locked"}"><div class="rart"><svg viewBox="0 30 300 240">${r.preview()}</svg></div>
-        <div class="rinfo"><h3>${r.name}</h3><p>${open ? r.blurb : `Unlocks with 1★ on ${RECIPES[i - 1].name}`}</p><div class="lvls">${lv}</div></div></div>`;
+        <div class="rinfo"><h3>${r.name}</h3><p>${open ? r.blurb : `Unlocks with 1${STAR(true, 14)} on ${RECIPES[i - 1].name}`}</p><div class="lvls">${lv}</div></div></div>`;
     }).join("");
   }
   // a little chef hat for the difficulty buttons: a puffy three-bump top on a band
