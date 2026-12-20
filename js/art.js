@@ -164,14 +164,25 @@ window.ART = (() => {
 
   const plate = (cx, cy, w) => `<ellipse cx="${cx}" cy="${cy}" rx="${w / 2}" ry="${w * 0.2}" fill="${P.plate}" ${s(3.6)}/><ellipse cx="${cx}" cy="${cy - 2}" rx="${w * 0.36}" ry="${w * 0.13}" fill="none" stroke="#efe3d2" stroke-width="3"/>`;
   let clipN = 0; // unique clipPath ids, so several dishes can share a page
+  // Spaghetti (Jaime's pick, "twirled nest"): loose noodle loops stacked into a tall twirl in the
+  // middle of the plate, a strand trailing out on each side, sauce on top with three meatballs and basil.
   function spaghetti(cx, cy, o = {}) {
-    let g = plate(cx, cy + 20, 280);
-    const noodles = "M-90 10 C-60 -30 -20 30 10 -10 C40 -40 70 10 90 0 M-80 24 C-40 -10 -10 40 30 4 C60 -20 80 30 70 30 M-60 -6 C-30 -40 20 -20 40 -30 C60 -36 70 -10 60 10 M-70 30 C-30 40 30 40 70 20";
-    g += `<g transform="translate(${cx} ${cy})"><path d="${noodles}" fill="none" stroke="${O}" stroke-width="13" stroke-linecap="round"/><path d="${noodles}" fill="none" stroke="${P.noodle}" stroke-width="7" stroke-linecap="round"/>
-      <path d="M-50 -14 C-40 -34 30 -38 46 -16 C54 -2 30 10 0 8 C-30 6 -58 2 -50 -14 Z" fill="${P.sauce}" ${s(3.4)}/></g>`;
-    const r = o.round == null ? 1 : o.round;
-    [[-30, -22], [0, -30], [28, -20]].forEach(([dx, dy], i) => g += blob(cx + dx, cy + dy, 17, 1 - r, i + 1, "#a65a3d"));
-    g += `<g transform="translate(${cx + 34} ${cy - 46}) rotate(20) scale(.36)">${ICONS.basil}</g>`;
+    let seed = 5; const rnd = (a, b) => { seed = (seed * 9301 + 49297) % 233280; return a + (seed / 233280) * (b - a); };
+    const f = (v) => v.toFixed(1);
+    const st = (d, w = 8.5, n = 4.6) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${P.noodle}" stroke-width="${n}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    let inner = st("M70 22 C92 30 108 22 112 34 C116 44 100 48 96 40") + st("M-74 20 C-96 26 -116 18 -114 32 C-112 42 -98 42 -100 34");
+    for (let k = 0; k < 9; k++) {
+      const rx = 84 - k * 6.4, ry = 13 - k * 0.5, y = 16 - k * 8, ox = rnd(-6, 6), t = rnd(-6, 6);
+      inner += st(`M${f(ox - rx)} ${f(y)} C${f(ox - rx)} ${f(y - ry * 1.4 + t)} ${f(ox + rx)} ${f(y - ry * 1.4 - t)} ${f(ox + rx)} ${f(y)} C${f(ox + rx)} ${f(y + ry * 1.3)} ${f(ox - rx * 0.7)} ${f(y + ry * 1.4)} ${f(ox - rx + 8)} ${f(y + 2)}`, 9, 5);
+    }
+    let g = plate(cx, cy + 20, 280) + `<g transform="translate(${cx} ${cy})">${inner}</g>`;
+    const y = cy - 54, r = o.round == null ? 1 : o.round;
+    g += `<path d="M${cx - 46} ${y + 4} C${cx - 50} ${y - 10} ${cx - 26} ${y - 18} ${cx} ${y - 18} C${cx + 28} ${y - 18} ${cx + 50} ${y - 10} ${cx + 46} ${y + 4}
+      C${cx + 44} ${y + 10} ${cx + 38} ${y + 10} ${cx + 34} ${y + 7} C${cx + 32} ${y + 16} ${cx + 22} ${y + 18} ${cx + 20} ${y + 8}
+      C${cx + 6} ${y + 12} ${cx - 10} ${y + 12} ${cx - 18} ${y + 8} C${cx - 22} ${y + 20} ${cx - 32} ${y + 20} ${cx - 32} ${y + 8} C${cx - 40} ${y + 10} ${cx - 46} ${y + 9} ${cx - 46} ${y + 4} Z" fill="${P.sauce}" ${s(3.4)}/>
+      <path d="M${cx - 30} ${y - 8} C${cx - 20} ${y - 13} ${cx - 8} ${y - 14} ${cx + 2} ${y - 14}" fill="none" stroke="#f28b6e" stroke-width="4" stroke-linecap="round"/>`;
+    [[-22, -12], [22, -11], [0, -20]].forEach(([dx, dy], i) => g += blob(cx + dx, y + dy, 15, 1 - r, i + 1, "#a65a3d") + `<path d="M${cx + dx - 7} ${y + dy - 5} C${cx + dx - 3} ${y + dy - 9} ${cx + dx + 2} ${y + dy - 9} ${cx + dx + 5} ${y + dy - 7}" fill="none" stroke="#c98063" stroke-width="3.2" stroke-linecap="round"/>`);
+    g += `<g transform="translate(${cx + 20} ${y - 50}) rotate(24) scale(.3)">${ICONS.basil}</g>`;
     return g;
   }
   function pancakes(cx, cy, o = {}) {
