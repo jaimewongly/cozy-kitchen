@@ -22,82 +22,18 @@ window.ART = (() => {
   ];
   const SPRINKLE = ["#ff7fa5", "#8ecbe8", "#ffd45e", "#8fd18a", "#c7a6f0", "#fffdf8"];
   const s = (w) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-  let uid = 0;
-  const id = (p) => p + (uid++);
   const inner = (svg) => svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
 
   // ---------- chefs ----------
-  // One body silhouette: arms and legs grow out of it.
-  const BODY = "M70 128 C62 134 54 140 48 152 C44 160 48 168 56 166 C60 165 62 162 64 158 C62 176 60 192 64 206 C62 214 62 224 72 226 C82 228 88 224 92 218 C96 214 104 214 108 218 C112 224 118 228 128 226 C138 224 138 214 136 206 C140 192 138 176 136 158 C138 162 140 165 144 166 C152 168 156 160 152 152 C146 140 138 134 130 128 Z";
-  const TAIL = "M128 206 C150 214 176 206 184 184 C190 166 184 148 172 144 C166 156 164 170 156 180 C148 190 138 192 128 190 Z";
-  const VB = `viewBox="-12 -18 224 256" xmlns="http://www.w3.org/2000/svg"`;
-
-  function pandaFace(mood) {
-    let eyes;
-    if (mood === "happy") eyes = `<path d="M72 97 Q78 90 84 97 M116 97 Q122 90 128 97" fill="none" ${s(3.6)}/>`;
-    else eyes = `<circle cx="78" cy="96" r="4.8" fill="${O}"/><circle cx="122" cy="96" r="4.8" fill="${O}"/>`;
-    const brows = mood === "worried" ? `<path d="M68 86 L82 82 M132 86 L118 82" fill="none" ${s(3)}/>` : "";
-    const mouth = mood === "worried"
-      ? `<ellipse cx="100" cy="117" rx="3.4" ry="4" fill="${O}"/>`
-      : `<path d="M92 114 Q96 118.5 100 114 Q104 118.5 108 114" fill="none" ${s(3)}/>`;
-    return eyes + brows + `<ellipse cx="62" cy="111" rx="9" ry="5.5" fill="${CH}"/><ellipse cx="138" cy="111" rx="9" ry="5.5" fill="${CH}"/>` +
-      `<path d="M94 103 L106 103 L100 109 Z" fill="${O}" ${s(2.4)}/>` + mouth;
-  }
-
-  function pepper(mood = "idle") {
-    const c = id("tl");
-    return `<svg ${VB} class="chef pepper">
-  <ellipse cx="100" cy="230" rx="62" ry="8" fill="rgba(0,0,0,.08)"/>
-  <g class="tail"><clipPath id="${c}"><path d="${TAIL}"/></clipPath>
-  <path d="${TAIL}" fill="${P.panda}"/>
-  <g clip-path="url(#${c})" fill="none" stroke="${P.pandaCream}" stroke-width="10">
-    <path d="M144 176 Q153 194 149 216"/><path d="M158 164 Q169 182 190 190"/><path d="M162 150 Q176 160 196 152"/></g>
-  <path d="${TAIL}" fill="none" ${s(4.6)}/></g>
-  <path d="${BODY}" fill="${P.panda}" ${s(5)}/>
-  <path d="M64 206 C62 214 62 224 72 226 C82 228 88 224 92 218 C88 210 78 205 64 206 Z M136 206 C138 214 138 224 128 226 C118 228 112 224 108 218 C112 210 122 205 136 206 Z" fill="${P.pandaDark}"/>
-  <path d="M48 152 C44 160 48 168 56 166 C60 165 62 162 64 158 C60 154 54 151 48 152 Z M152 152 C156 160 152 168 144 166 C140 165 138 162 136 158 C140 154 146 151 152 152 Z" fill="${P.pandaDark}"/>
-  <path d="M84 150 C88 172 112 172 116 150 C112 146 88 146 84 150 Z" fill="${P.pandaCream}"/>
-  <path d="M74 130 L126 130 L100 152 Z" fill="${P.scarf}" ${s(3.6)}/>
-  <g class="ears"><path d="M44 72 C36 48 42 28 56 24 C68 26 76 36 80 48 Z M156 72 C164 48 158 28 144 24 C132 26 124 36 120 48 Z" fill="${P.panda}" ${s(5)}/>
-  <path d="M52 56 C50 44 52 36 58 34 C64 38 68 44 70 50 Z M148 56 C150 44 148 36 142 34 C136 38 132 44 130 50 Z" fill="${P.pandaCream}"/></g>
-  <path d="M100 38 C140 38 166 58 166 90 C166 118 138 136 100 136 C62 136 34 118 34 90 C34 58 60 38 100 38 Z" fill="${P.panda}" ${s(5)}/>
-  <path d="M78 110 C80 98 90 94 100 94 C110 94 120 98 122 110 C120 122 110 128 100 128 C90 128 80 122 78 110 Z" fill="${P.pandaCream}"/>
-  <ellipse cx="74" cy="80" rx="7" ry="4.4" fill="${P.pandaCream}"/><ellipse cx="126" cy="80" rx="7" ry="4.4" fill="${P.pandaCream}"/>
-  ${pandaFace(mood)}
-  <path d="M74 46 L76 30 C64 28 60 12 72 6 C76 -6 96 -8 101 1 C110 -8 128 -4 127 9 C139 14 136 29 124 30 L126 46 C108 42 92 42 74 46 Z" fill="${P.hat}" ${s(4.6)}/>
-  <path d="M77 33 C92 30 108 30 123 33" fill="none" ${s(3)}/>
-</svg>`;
-  }
-
-  function gordon(mood = "idle") {
-    const c = id("ap");
-    const apron = "M74 150 L126 150 L132 212 C114 220 86 220 68 212 Z";
-    const strap = (d) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="8" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${P.apronStripe}" stroke-width="3.6" stroke-linecap="round"/>`;
-    let eyes;
-    if (mood === "happy") eyes = `<path d="M72 50 Q78 43 84 50 M116 50 Q122 43 128 50" fill="none" ${s(3.6)}/>`;
-    else eyes = `<circle cx="78" cy="48" r="5" fill="${O}"/><circle cx="122" cy="48" r="5" fill="${O}"/>`;
-    const brows = mood === "worried" ? `<path d="M68 38 L82 34 M132 38 L118 34" fill="none" ${s(3)}/>` : "";
-    const mouth = mood === "worried"
-      ? `<ellipse cx="100" cy="110" rx="4" ry="4.6" fill="${O}"/>`
-      : mood === "happy" ? `<path d="M82 102 Q100 122 118 102 Z" fill="#e8737f" ${s(3.2)}/>` : `<path d="M84 104 Q100 116 116 104" fill="none" ${s(3.4)}/>`;
-    return `<svg ${VB} class="chef gordon">
-  <ellipse cx="100" cy="230" rx="62" ry="8" fill="rgba(0,0,0,.08)"/>
-  <path d="${BODY}" fill="${P.frog}" ${s(5)}/>
-  ${strap("M72 171 L62 169")}${strap("M128 171 L138 169")}
-  <path d="M138 169 C146 158 154 162 148 170 C154 176 148 182 138 169 Z" fill="${P.apronStripe}" ${s(2.6)}/>
-  <clipPath id="${c}"><path d="${apron}"/></clipPath>
-  <path d="${apron}" fill="${P.apron}"/>
-  <g clip-path="url(#${c})" fill="${P.apronStripe}"><path d="M80 140 h8 v90 h-8 Z M98 140 h8 v90 h-8 Z M116 140 h8 v90 h-8 Z"/></g>
-  <path d="${apron}" fill="none" ${s(3.6)}/>
-  <path d="M88 176 L112 176 L112 190 L88 190 Z" fill="${P.apron}" ${s(3)}/>
-  ${strap("M79 151 L88 128")}${strap("M121 151 L112 128")}
-  <path d="M40 100 C34 80 42 62 58 58 C56 42 64 30 78 30 C92 30 98 42 96 52 L104 52 C102 42 108 30 122 30 C136 30 144 42 142 58 C158 62 166 80 160 100 C156 124 132 138 100 138 C68 138 44 124 40 100 Z" fill="${P.frog}" ${s(5)}/>
-  ${eyes}${brows}
-  <ellipse cx="60" cy="100" rx="10" ry="6" fill="${CH}"/><ellipse cx="140" cy="100" rx="10" ry="6" fill="${CH}"/>
-  ${mouth}
-  <circle cx="94" cy="82" r="1.8" fill="${O}"/><circle cx="106" cy="82" r="1.8" fill="${O}"/>
-</svg>`;
-  }
+  // Pepper the red panda and Gordon the frog, now on the shared mascot body (js/mascots.js).
+  // Same calls as before: pepper(mood) / gordon(mood), mood "idle" | "happy" | "worried".
+  // Happy is the ta-da pose with a smile; worried adds brows and a small "o" mouth.
+  // The frame matches the old drawings (224 x 256), so every box they sit in keeps its size.
+  const VB = "-12 -4 224 256";
+  const chef = (who, mood) => MASCOTS.build(MASCOTS.A[who], mood === "happy" ? "tada" : "idle",
+    { mood: mood === "happy" || mood === "worried" ? mood : "idle", vb: VB, attrs: `class="chef ${who}"` });
+  const pepper = (mood = "idle") => chef("pepper", mood);
+  const gordon = (mood = "idle") => chef("gordon", mood);
 
   // ---------- utensils ----------
   const ladle = (x, y) => `<g transform="translate(${x} ${y})">
@@ -279,8 +215,8 @@ window.ART = (() => {
   ${cake(360, 252, { tiers: 3, sc: 0.36, frost: FROSTING[0], cherry: { x: 360, y: 186 } })}
   <path d="M0 468 H900 V560 H0 Z" fill="${P.floorB}"/><g fill="${P.floorA}">${floor.join("")}</g>
   <path d="M0 468 H900" ${s(5)}/>
-  <g transform="translate(40 300) scale(1.04)">${inner(pepper("idle"))}</g>
-  <g transform="translate(232 318) scale(.96)">${inner(gordon("happy"))}</g>
+  <g transform="translate(40 288) scale(1.04)">${inner(pepper("idle"))}</g>
+  <g transform="translate(232 306) scale(.96)">${inner(gordon("happy"))}</g>
 </svg>`;
   }
 
