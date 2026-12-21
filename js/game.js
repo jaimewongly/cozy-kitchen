@@ -244,3 +244,5 @@
   toggles(); renderBook(); show("book");
   window.CK_DEBUG = { start: startRecipe, jump(ri, level, idx) { startRecipe(ri, level); run.idx = idx; ov("intro", false); beginStep(); }, get run() { return run; }, step(dt, n = 1) { for (let i = 0; i < n; i++) if (cur && cur.frame && !cur.over && !paused) cur.frame(dt); }, hold: false };
 })();
+// the house soft tap for buttons that make no sound of their own (house-kit.js)
+if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.play("tap"));
