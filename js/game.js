@@ -41,7 +41,7 @@
         const ok = open && levelOpen(r.id, l), b = best(r.id, l);
         return `<button class="lvl${ok ? "" : " locked"}" data-r="${i}" data-l="${l}" ${ok ? "" : "disabled"}>
           <span class="hats">${HAT.repeat(l + 1)}</span><span class="ln">${name}</span>
-          <span class="ls">${ok ? [0, 1, 2].map(k => STAR(k < b, 16)).join("") : !open ? "locked" : l === 1 ? `2${STAR(true, 14)} on Easy` : `3${STAR(true, 14)} on Chef`}</span></button>`;
+          <span class="ls">${ok ? [0, 1, 2].map(k => STAR(k < b, 16)).join("") : !open ? "locked" : l === 1 ? `2${STAR(true, 14)}&nbsp;on Easy` : `3${STAR(true, 14)}&nbsp;on Chef`}</span></button>`;
       }).join("");
       return `<div class="rcard${open ? "" : " locked"}"><div class="rart"><svg viewBox="0 30 300 240">${r.preview()}</svg></div>
         <div class="rinfo"><h3>${r.name}</h3><p>${open ? r.blurb : `Unlocks with 1${STAR(true, 14)} on ${RECIPES[i - 1].name}`}</p><div class="lvls">${lv}</div></div></div>`;
@@ -155,7 +155,7 @@
     $("#resTitle").textContent = r.name;
     $("#resDish").innerHTML = `<svg viewBox="0 30 300 240">${r.art(run.dish, total)}</svg>`;
     $("#resStars").innerHTML = [0, 1, 2].map(() => STAR(false, 48)).join("") + `<span class="spoon${spoon ? "" : " hidden"}" title="Gold spoon: every step Perfect"><svg viewBox="0 0 40 60" width="34"><path d="M20 4 C30 4 34 14 32 22 C30 30 24 32 23 34 L24 54 C24 58 16 58 16 54 L17 34 C16 32 10 30 8 22 C6 14 10 4 20 4 Z" fill="#ffd45e" stroke="#7a4e32" stroke-width="2.6" stroke-linejoin="round"/></svg></span>`;
-    $("#resSteps").innerHTML = run.scores.map((s, i) => `<span style="background:${gradeOf(s)[3]}">${r.steps[i].title}: ${gradeOf(s)[1].replace("!", "")}</span>`).join("");
+    $("#resSteps").innerHTML = run.scores.map((s, i) => `<span style="background:${gradeOf(s)[3]}">${r.steps[i].title.replace(/!$/, "")}: ${gradeOf(s)[1].replace("!", "")}</span>`).join("");
     $("#resChef").innerHTML = A.gordon(stars >= 2 ? "happy" : stars === 1 ? "idle" : "worried");
     $("#resLine").textContent = ["It's... very unique! I still love it.", "Tasty! A bit wonky, but I love it.", "So yummy! Can I have seconds?", "Mmm! The best one yet!"][stars] + "";
     $("#resNew").innerHTML = news.map(n => `<div>${n}</div>`).join("");
