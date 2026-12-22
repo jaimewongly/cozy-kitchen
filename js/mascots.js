@@ -133,7 +133,7 @@
       fur: FUR, ears: [eL, eR], brow: [22, 100],
       earIn: `<path d="M48,82 C46,68 48,56 54,50 C62,54 70,60 76,66 Z M152,82 C154,68 152,56 146,50 C138,54 130,60 124,66 Z" fill="${CREAM}"/>`,
       tail: `<defs><clipPath id="${tc}"><path d="${tail}"/></clipPath></defs><path d="${tail}" fill="${FUR}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/><g clip-path="url(#${tc})">${rings}</g><path d="${tail}" fill="none" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>`,
-      paws: DARK, feet: DARK, belly: null,
+      paws: DARK, feet: DARK, belly: CREAM,
       neck: `<path d="M58,146 Q100,160 142,146 L140,166 Q100,186 60,166 Z" fill="#e5534b" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
         `<path d="M88,174 Q100,180 112,174 L102,200 Q100,203 98,200 Z" fill="#e5534b" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
         `<ellipse cx="100" cy="176" rx="8" ry="6" fill="#d8433b" stroke="${O}" stroke-width="3.6"/>`,
@@ -149,7 +149,7 @@
     const FUR = "#9bd89a", IN = "#c9f0c4";
     const bump = (cx) => `M${cx - 26},74 C${cx - 26},56 ${cx - 14},44 ${cx},44 C${cx + 14},44 ${cx + 26},56 ${cx + 26},74 C${cx + 26},88 ${cx + 14},96 ${cx},96 C${cx - 14},96 ${cx - 26},88 ${cx - 26},74 Z`;
     return {
-      fur: FUR, ears: [bump(62), bump(138)], brow: [38, 56],
+      fur: FUR, ears: [bump(62), bump(138)], brow: [38, 56], belly: IN,
       body: apron("#fff6e6", `<g fill="#8fc6f0"><rect x="74" y="170" width="9" height="60"/><rect x="95.5" y="170" width="9" height="60"/><rect x="117" y="170" width="9" height="60"/></g>`) + `<rect x="88" y="190" width="24" height="14" rx="3" fill="#fff6e6" stroke="${O}" stroke-width="3.2"/>`,
       neck: straps("#8fc6f0"), fullChin: true,
       face: (o) => (o.happy ? `<path d="M54,70 Q62,61 70,70 M130,70 Q138,61 146,70" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`
