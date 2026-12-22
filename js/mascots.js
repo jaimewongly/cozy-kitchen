@@ -1,3 +1,4 @@
+// eye rings: a cream oval behind every open eye, as Tumble has (Jaime, 2026-12-21)
 // Shared mascot body (Mabel's body from Parcel Post): every animal mascot is drawn on it, keeping its own
 // head, face, colours and accessories. Approved by Jaime on the mascot consistency sheet (2026-12-20).
 // House style and the neck rule: see house-style.md in the notes folder. Generated from the sheet source; keep in step.
@@ -25,7 +26,7 @@
   const eyes = (o = {}) => {
     const y = o.ey || 113, dx = o.edx || 22;
     if (o.happy) return `<path d="M${100 - dx - 8},${y + 1} Q${100 - dx},${y - 9} ${100 - dx + 8},${y + 1} M${100 + dx - 8},${y + 1} Q${100 + dx},${y - 9} ${100 + dx + 8},${y + 1}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
-    return `<ellipse cx="${100 - dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
+    return `<ellipse cx="${100 - dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 - dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${100 + dx}" cy="${y - 1}" rx="5.33" ry="10.4" fill="${O}"/>` +
       `<circle cx="${100 - dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/><circle cx="${100 + dx + 1.82}" cy="${y - 5.68}" r="1.71" fill="#fff"/>`;
   };
   const cheeks = (y = 132, dx = 40) => `<ellipse cx="${100 - dx}" cy="${y}" rx="11" ry="6.5" fill="${CH}"/><ellipse cx="${100 + dx}" cy="${y}" rx="11" ry="6.5" fill="${CH}"/>`;
@@ -153,7 +154,7 @@
       body: apron("#fff6e6", `<g fill="#8fc6f0"><rect x="74" y="170" width="9" height="60"/><rect x="95.5" y="170" width="9" height="60"/><rect x="117" y="170" width="9" height="60"/></g>`) + `<rect x="88" y="190" width="24" height="14" rx="3" fill="#fff6e6" stroke="${O}" stroke-width="3.2"/>`,
       neck: straps("#8fc6f0"), fullChin: true,
       face: (o) => (o.happy ? `<path d="M54,70 Q62,61 70,70 M130,70 Q138,61 146,70" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`
-        : `<ellipse cx="62" cy="69" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="138" cy="69" rx="5.33" ry="10.4" fill="${O}"/><circle cx="63.82" cy="64.32" r="1.71" fill="#fff"/><circle cx="139.82" cy="64.32" r="1.71" fill="#fff"/>`) +
+        : `<ellipse cx="62" cy="69" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="62" cy="69" rx="5.33" ry="10.4" fill="${O}"/><ellipse cx="138" cy="69" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="138" cy="69" rx="5.33" ry="10.4" fill="${O}"/><circle cx="63.82" cy="64.32" r="1.71" fill="#fff"/><circle cx="139.82" cy="64.32" r="1.71" fill="#fff"/>`) +
         cheeks(126, 50) + `<circle cx="94" cy="106" r="2" fill="${O}"/><circle cx="106" cy="106" r="2" fill="${O}"/>` +
         (o.worried ? `<ellipse cx="100" cy="128" rx="4" ry="4.6" fill="${O}"/>` : o.open ? `<path d="M74,124 Q100,150 126,124 Z" fill="#e8687f" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/>` : `<path d="M76,124 Q100,142 124,124" fill="none" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/>`),
     };
