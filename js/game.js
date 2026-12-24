@@ -195,6 +195,9 @@
       for (const [sel, fn] of cur.zh) if (btn.matches(sel)) { e.preventDefault(); held = [btn, fn]; btn.classList.add("on"); fn(btn, true); return; }
       return;
     }
+    // a finger we think is still down, but this is the same pointer pressing again or the only finger on the glass:
+    // the phone never said the last one lifted (it happens in the app now and then), so let that one go first
+    if (ptr != null && (e.pointerId === ptr || (e.isPrimary && e.pointerType !== "mouse"))) releaseInput();
     if (ptr != null) return;
     e.preventDefault(); ptr = e.pointerId;
     try { play.setPointerCapture(e.pointerId); } catch (er) {}
@@ -211,6 +214,7 @@
     if (cur.drag && cur.drag.up) cur.drag.up();
   };
   window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+  window.addEventListener("blur", () => releaseInput());   // nothing stays held while the game is in the background
   play.addEventListener("contextmenu", (e) => e.preventDefault());
   window.addEventListener("keydown", (e) => {
     if (e.key === " " || e.key === "Enter") {
